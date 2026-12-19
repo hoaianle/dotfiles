@@ -61,6 +61,9 @@ ln -s "$SCRIPT_DIR/alacritty" ~/.config/alacritty
 # Restore default tmux session
 cp "$SCRIPT_DIR/shared/hoaian.sh" ~/.local/bin/
 
+# Add a way to manually delete a claude session
+cp "$SCRIPT_DIR/shared/claude-delete.sh" ~/.local/bin
+
 # Restore go config
 if command -v go >/dev/null 2>&1; then
     go env -w GOPATH="$HOME/.go"
