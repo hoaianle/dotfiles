@@ -20,6 +20,73 @@ return {
                 },
             })
 
+            -- Pick the TypeScript server based on the workspace's TypeScript version:
+            -- TS 7+ -> official `tsc --lsp`; older/missing -> legacy `ts_ls` (tsserver)
+            local function root_from(root_dir, bufnr)
+                if type(root_dir) == "function" then
+                    local root
+                    root_dir(bufnr, function(dir)
+                        root = dir
+                    end)
+                    return root
+                elseif type(root_dir) == "string" then
+                    return root_dir
+                end
+            end
+
+            local function workspace_ts_major(bufnr)
+                local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr))
+                while dir and dir ~= "" do
+                    local pkg = vim.fs.joinpath(dir, "node_modules", "typescript", "package.json")
+                    local file = io.open(pkg, "r")
+                    if file then
+                        local content = file:read("*a")
+                        file:close()
+                        local ok, decoded = pcall(vim.json.decode, content)
+                        if ok and type(decoded) == "table" and type(decoded.version) == "string" then
+                            return tonumber(decoded.version:match("^(%d+)"))
+                        end
+                    end
+                    local parent = vim.fs.dirname(dir)
+                    if parent == dir or not parent then
+                        break
+                    end
+                    dir = parent
+                end
+                return nil
+            end
+
+            local ts_ls_root = vim.lsp.config["ts_ls"].root_dir
+            local tsc_root = vim.lsp.config["tsc"].root_dir
+
+            vim.lsp.config("ts_ls", {
+                root_dir = function(bufnr, on_dir)
+                    local root = root_from(ts_ls_root, bufnr)
+                    if not root then
+                        return
+                    end
+                    local major = workspace_ts_major(bufnr)
+                    if major and major >= 7 then
+                        return
+                    end
+                    on_dir(root)
+                end,
+            })
+
+            vim.lsp.config("tsc", {
+                root_dir = function(bufnr, on_dir)
+                    local root = root_from(tsc_root, bufnr)
+                    if not root then
+                        return
+                    end
+                    local major = workspace_ts_major(bufnr)
+                    if not major or major < 7 then
+                        return
+                    end
+                    on_dir(root)
+                end,
+            })
+
             -- Nerd Font diagnostic signs
             vim.diagnostic.config({
                 virtual_text = { spacing = 2, source = "if_many" },
@@ -71,6 +138,7 @@ return {
             ensure_installed = {
                 "lua_ls",
                 "pyright",
+                "tsc",
                 "ts_ls",
                 "gopls",
                 "bashls",
