@@ -1,7 +1,8 @@
 vim.wo.number = true
 vim.opt.signcolumn = "yes"
 vim.opt.updatetime = 250
--- vim.opt.clipboard = 'unnamedplus'
+-- Use the system clipboard for yank/paste (requires wl-clipboard on Wayland)
+vim.opt.clipboard = "unnamedplus"
 
 vim.opt.termguicolors = true
 vim.opt.ignorecase = true

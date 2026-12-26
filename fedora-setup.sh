@@ -19,6 +19,7 @@ sudo dnf install -y neovim \
     alacritty \
     fcitx5 \
     fcitx5-unikey \
+    wl-clipboard \
     tmux
 
 # Flatpak
