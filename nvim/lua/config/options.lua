@@ -1,4 +1,6 @@
 vim.wo.number = true
+vim.opt.signcolumn = "yes"
+vim.opt.updatetime = 250
 -- vim.opt.clipboard = 'unnamedplus'
 
 vim.opt.termguicolors = true
