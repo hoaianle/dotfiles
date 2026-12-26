@@ -19,19 +19,19 @@ y = 4
 size = 11.0
 
 [font.normal]
-family = "JetBrains Mono"
+family = "JetBrainsMonoNL Nerd Font Mono"
 style = "Regular"
 
 [font.bold]
-family = "JetBrains Mono"
+family = "JetBrainsMonoNL Nerd Font Mono"
 style = "Bold"
 
 [font.italic]
-family = "JetBrains Mono"
+family = "JetBrainsMonoNL Nerd Font Mono"
 style = "Italic"
 
 [font.bold_italic]
-family = "JetBrains Mono"
+family = "JetBrainsMonoNL Nerd Font Mono"
 style = "Bold Italic"
 
 [selection]

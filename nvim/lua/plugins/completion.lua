@@ -5,6 +5,7 @@ return {
             "hrsh7th/cmp-nvim-lsp",
             "hrsh7th/cmp-buffer",
             "hrsh7th/cmp-path",
+            "onsails/lspkind.nvim",
         },
         config = function()
             local cmp = require("cmp")
@@ -27,16 +28,21 @@ return {
                     { name = "buffer" },
                     { name = "path" },
                 }),
-                -- Plain text labels only; no nerd font icons
+                -- Nerd Font kind icons
                 formatting = {
-                    format = function(entry, item)
-                        item.menu = ({
-                            nvim_lsp = "[LSP]",
-                            buffer = "[Buf]",
-                            path = "[Path]",
-                        })[entry.source.name] or ""
-                        return item
-                    end,
+                    fields = { "abbr", "kind", "icon", "menu" },
+                    format = require("lspkind").cmp_format({
+                        mode = "symbol_text",
+                        maxwidth = 50,
+                        before = function(entry, item)
+                            item.menu = ({
+                                nvim_lsp = "[LSP]",
+                                buffer = "[Buf]",
+                                path = "[Path]",
+                            })[entry.source.name] or ""
+                            return item
+                        end,
+                    }),
                 },
             })
         end,

@@ -20,15 +20,15 @@ return {
                 },
             })
 
-            -- Plain ASCII diagnostic signs for terminals without a nerd font
+            -- Nerd Font diagnostic signs
             vim.diagnostic.config({
                 virtual_text = { spacing = 2, source = "if_many" },
                 signs = {
                     text = {
-                        [vim.diagnostic.severity.ERROR] = "E",
-                        [vim.diagnostic.severity.WARN] = "W",
-                        [vim.diagnostic.severity.INFO] = "I",
-                        [vim.diagnostic.severity.HINT] = "H",
+                        [vim.diagnostic.severity.ERROR] = "",
+                        [vim.diagnostic.severity.WARN] = "",
+                        [vim.diagnostic.severity.INFO] = "",
+                        [vim.diagnostic.severity.HINT] = "",
                     },
                 },
                 underline = true,
