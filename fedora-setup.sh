@@ -11,6 +11,7 @@ sudo dnf install -y fonts-jetbrains-mono \
 # System tools
 sudo dnf install -y neovim \
     fzf \
+    bat \
     btop \
     nmap \
     fastfetch \

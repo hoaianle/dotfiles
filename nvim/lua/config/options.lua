@@ -9,6 +9,8 @@ vim.opt.hlsearch = false
 -- Color theme integration for FZF and Batcat
 vim.env.BAT_THEME = "base16"
 
--- Tell fzf.vim to use batcat for rendering previews
 vim.g.fzf_layout = { window = { width = 0.9, height = 0.6 } }
-vim.env.FZF_PREVIEW_COMMAND = 'batcat --style=plain --color=always --line-range :500 {}'
+
+-- Use bat for rendering previews (batcat on Debian/Ubuntu, bat on Fedora)
+local bat = vim.fn.executable("batcat") == 1 and "batcat" or "bat"
+vim.env.FZF_PREVIEW_COMMAND = bat .. ' --style=plain --color=always --line-range :500 {}'
