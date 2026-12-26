@@ -45,6 +45,7 @@ return {
 
                     map("n", "gd", vim.lsp.buf.definition, "Go to definition")
                     map("n", "gD", vim.lsp.buf.declaration, "Go to declaration")
+                    map("n", "grr", vim.lsp.buf.references, "Show all references")
                     map("n", "K", vim.lsp.buf.hover, "Hover documentation")
                     map("n", "gh", vim.lsp.buf.hover, "Hover documentation")
                     map("n", "gl", vim.diagnostic.open_float, "Show line diagnostics")
