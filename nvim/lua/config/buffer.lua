@@ -1,0 +1,107 @@
+local M = {}
+
+local last_file_buf
+
+local function usable(buf)
+    return type(buf) == "number"
+        and vim.api.nvim_buf_is_valid(buf)
+        and vim.bo[buf].buflisted
+        and vim.bo[buf].filetype ~= "NvimTree"
+end
+
+vim.api.nvim_create_autocmd("BufEnter", {
+    group = vim.api.nvim_create_augroup("TrackLastFileBuffer", { clear = true }),
+    callback = function()
+        local buf = vim.api.nvim_get_current_buf()
+        if usable(buf) then
+            last_file_buf = buf
+        end
+    end,
+})
+
+function M.active_file_buffer()
+    local current = vim.api.nvim_get_current_buf()
+    if usable(current) then
+        return current
+    end
+    if usable(last_file_buf) then
+        return last_file_buf
+    end
+    local alt = vim.fn.bufnr("#")
+    if usable(alt) then
+        return alt
+    end
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        local buf = vim.api.nvim_win_get_buf(win)
+        if usable(buf) then
+            return buf
+        end
+    end
+    return nil
+end
+
+local function other_file_buffer(exclude)
+    local buffers = {}
+    for _, info in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
+        if usable(info.bufnr) then
+            table.insert(buffers, info.bufnr)
+        end
+    end
+    if #buffers == 0 then
+        return nil
+    end
+    for i, buf in ipairs(buffers) do
+        if buf == exclude then
+            if i > 1 then
+                return buffers[i - 1]
+            end
+            return buffers[i + 1]
+        end
+    end
+    return buffers[1]
+end
+
+function M.close_tab(bufnr)
+    local target = bufnr or M.active_file_buffer()
+    if not usable(target) then
+        return
+    end
+
+    local closing_active = target == M.active_file_buffer()
+    local fallback = other_file_buffer(target)
+    local current_win = vim.api.nvim_get_current_win()
+    local was_tree_focused = vim.bo.filetype == "NvimTree"
+    local target_windows = {}
+    local has_editor_window = false
+
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        local buf = vim.api.nvim_win_get_buf(win)
+        if vim.bo[buf].filetype ~= "NvimTree" then
+            has_editor_window = true
+            if buf == target then
+                table.insert(target_windows, win)
+            end
+        end
+    end
+
+    if fallback then
+        for _, win in ipairs(target_windows) do
+            vim.api.nvim_win_set_buf(win, fallback)
+        end
+        if closing_active and not has_editor_window then
+            vim.cmd("rightbelow vsplit")
+            vim.api.nvim_win_set_buf(vim.api.nvim_get_current_win(), fallback)
+            if was_tree_focused and vim.api.nvim_win_is_valid(current_win) then
+                vim.api.nvim_set_current_win(current_win)
+            end
+        end
+        if closing_active then
+            last_file_buf = fallback
+        end
+    end
+
+    vim.cmd("bdelete! " .. target)
+    vim.cmd("redrawtabline")
+end
+
+return M
