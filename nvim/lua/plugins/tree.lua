@@ -10,6 +10,10 @@ return {
                 update_focused_file = { enable = true },
                 view = { width = 32 },
                 git = { enable = true },
+                -- Keep the sidebar visible when opening/switching Neovim tabs
+                tab = {
+                    sync = { open = true },
+                },
                 renderer = {
                     indent_markers = { enable = true },
                 },
