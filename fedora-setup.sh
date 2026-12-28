@@ -57,6 +57,10 @@ ln -s "$SCRIPT_DIR/tmux" ~/.config/tmux
 # Restore zed config
 ln -s "$SCRIPT_DIR/zed" ~/.config/zed
 
+# Restore opencode config
+mkdir -p ~/.config/opencode
+ln -sfn "$SCRIPT_DIR/opencode/opencode.jsonc" ~/.config/opencode/opencode.jsonc
+
 # Restore alacritty config
 ln -s "$SCRIPT_DIR/alacritty" ~/.config/alacritty
 
