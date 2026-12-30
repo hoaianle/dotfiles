@@ -9,6 +9,12 @@ local function usable(buf)
         and vim.bo[buf].filetype ~= "NvimTree"
 end
 
+-- Buffers like gitsigns diffs are listed but wiped as soon as they are hidden.
+local function transient(buf)
+    local bo = vim.bo[buf]
+    return bo.bufhidden == "wipe" or bo.buftype ~= ""
+end
+
 vim.api.nvim_create_autocmd("BufEnter", {
     group = vim.api.nvim_create_augroup("TrackLastFileBuffer", { clear = true }),
     callback = function()
@@ -43,7 +49,7 @@ end
 local function other_file_buffer(exclude)
     local buffers = {}
     for _, info in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
-        if usable(info.bufnr) then
+        if usable(info.bufnr) and not transient(info.bufnr) then
             table.insert(buffers, info.bufnr)
         end
     end
@@ -64,6 +70,17 @@ end
 function M.close_tab(bufnr)
     local target = bufnr or M.active_file_buffer()
     if not usable(target) then
+        return
+    end
+
+    -- Let Neovim close the window for transient buffers; swapping in a fallback
+    -- would wipe them first and make bdelete fail with E516.
+    if transient(target) then
+        vim.cmd("bdelete! " .. target)
+        if not usable(last_file_buf) then
+            last_file_buf = M.active_file_buffer()
+        end
+        vim.cmd("redrawtabline")
         return
     end
 
