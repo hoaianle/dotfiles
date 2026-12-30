@@ -17,3 +17,8 @@ vim.keymap.set('n', '<S-Tab>', '<cmd>BufferLineCyclePrev<cr>', { silent = true, 
 vim.keymap.set('n', '<leader>bd', function()
     require('config.buffer').close_tab()
 end, { silent = true, desc = 'Close current buffer tab' })
+
+-- Close all buffer tabs
+vim.keymap.set('n', '<leader>bD', function()
+    require('config.buffer').close_all_tabs()
+end, { silent = true, desc = 'Close all buffer tabs' })

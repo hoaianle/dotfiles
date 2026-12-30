@@ -121,4 +121,47 @@ function M.close_tab(bufnr)
     vim.cmd("redrawtabline")
 end
 
+local function editor_window()
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        if vim.bo[vim.api.nvim_win_get_buf(win)].filetype ~= "NvimTree" then
+            return win
+        end
+    end
+    return nil
+end
+
+function M.close_all_tabs()
+    local targets = {}
+    for _, info in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
+        if usable(info.bufnr) then
+            table.insert(targets, info.bufnr)
+        end
+    end
+    last_file_buf = nil
+    for _, buf in ipairs(targets) do
+        if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
+            pcall(vim.cmd, "bdelete! " .. buf)
+        end
+    end
+
+    if not editor_window() then
+        vim.cmd("rightbelow vsplit")
+        vim.cmd("enew")
+    end
+
+    -- Hide the leftover blank buffer so no empty tab remains in bufferline.
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        local buf = vim.api.nvim_win_get_buf(win)
+        if vim.bo[buf].filetype ~= "NvimTree"
+            and vim.api.nvim_buf_get_name(buf) == ""
+            and not vim.bo[buf].modified
+            and vim.api.nvim_buf_line_count(buf) == 1
+            and vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == "" then
+            vim.bo[buf].buflisted = false
+        end
+    end
+
+    vim.cmd("redrawtabline")
+end
+
 return M
