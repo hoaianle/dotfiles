@@ -22,3 +22,13 @@ end, { silent = true, desc = 'Close current buffer tab' })
 vim.keymap.set('n', '<leader>bD', function()
     require('config.buffer').close_all_tabs()
 end, { silent = true, desc = 'Close all buffer tabs' })
+
+-- Open current file with the system default application
+vim.keymap.set('n', '<leader>o', function()
+    local file = vim.api.nvim_buf_get_name(0)
+    if file == '' or vim.fn.filereadable(file) == 0 then
+        vim.notify('Current buffer is not a readable file', vim.log.levels.WARN)
+        return
+    end
+    vim.fn.jobstart({ 'xdg-open', file }, { detach = true })
+end, { silent = true, desc = 'Open current file with xdg-open' })
