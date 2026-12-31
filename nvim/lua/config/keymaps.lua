@@ -32,3 +32,7 @@ vim.keymap.set('n', '<leader>o', function()
     end
     vim.fn.jobstart({ 'xdg-open', file }, { detach = true })
 end, { silent = true, desc = 'Open current file with xdg-open' })
+
+-- Toggle comments using Neovim's built-in comment operator
+vim.keymap.set('n', '<leader>c', 'gcc', { remap = true, desc = 'Toggle line comment' })
+vim.keymap.set('x', '<leader>c', 'gc', { remap = true, desc = 'Toggle comment' })
