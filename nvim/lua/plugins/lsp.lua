@@ -106,6 +106,8 @@ return {
             vim.api.nvim_create_autocmd("LspAttach", {
                 callback = function(args)
                     local bufnr = args.buf
+                    -- Disable LSP document color (e.g. CSS color swatches)
+                    vim.lsp.document_color.enable(false, { bufnr = bufnr })
                     local map = function(mode, lhs, rhs, desc)
                         vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
                     end
