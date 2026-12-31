@@ -33,6 +33,14 @@ vim.keymap.set('n', '<leader>o', function()
     vim.fn.jobstart({ 'xdg-open', file }, { detach = true })
 end, { silent = true, desc = 'Open current file with xdg-open' })
 
+-- Navigate diagnostics
+vim.keymap.set('n', '<leader>ne', function()
+    vim.diagnostic.jump({ count = 1 })
+end, { silent = true, desc = 'Next diagnostic' })
+vim.keymap.set('n', '<leader>pe', function()
+    vim.diagnostic.jump({ count = -1 })
+end, { silent = true, desc = 'Previous diagnostic' })
+
 -- Toggle comments using Neovim's built-in comment operator
 vim.keymap.set('n', '<leader>c', 'gcc', { remap = true, desc = 'Toggle line comment' })
 vim.keymap.set('x', '<leader>c', 'gc', { remap = true, desc = 'Toggle comment' })
