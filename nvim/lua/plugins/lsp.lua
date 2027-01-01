@@ -119,6 +119,7 @@ return {
                     map("n", "gh", vim.lsp.buf.hover, "Hover documentation")
                     map("n", "gl", vim.diagnostic.open_float, "Show line diagnostics")
                     map("n", "<leader>ca", vim.lsp.buf.code_action, "Code action")
+                    map("n", "<leader>ss", vim.lsp.buf.document_symbol, "Search symbols in file")
                     map("n", "<leader>rn", vim.lsp.buf.rename, "Rename symbol")
                     map("n", "grn", vim.lsp.buf.rename, "Rename symbol")
                     map("n", "<leader>lf", function()
