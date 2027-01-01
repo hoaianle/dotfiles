@@ -35,6 +35,8 @@ return {
             require("nvim-tree").setup({
                 disable_netrw = true,
                 hijack_netrw = true,
+                -- Reuse an empty [No Name] buffer when opening the tree.
+                hijack_unnamed_buffer_when_opening = true,
                 update_focused_file = { enable = true },
                 view = { width = 32 },
                 git = { enable = true },

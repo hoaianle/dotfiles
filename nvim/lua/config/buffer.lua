@@ -67,6 +67,15 @@ local function other_file_buffer(exclude)
     return buffers[1]
 end
 
+local function tree_window()
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "NvimTree" then
+            return win
+        end
+    end
+    return nil
+end
+
 function M.close_tab(bufnr)
     local target = bufnr or M.active_file_buffer()
     if not usable(target) then
@@ -90,10 +99,13 @@ function M.close_tab(bufnr)
     local was_tree_focused = vim.bo.filetype == "NvimTree"
     local target_windows = {}
     local has_editor_window = false
+    local has_tree_window = false
 
     for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
         local buf = vim.api.nvim_win_get_buf(win)
-        if vim.bo[buf].filetype ~= "NvimTree" then
+        if vim.bo[buf].filetype == "NvimTree" then
+            has_tree_window = true
+        else
             has_editor_window = true
             if buf == target then
                 table.insert(target_windows, win)
@@ -115,6 +127,21 @@ function M.close_tab(bufnr)
         if closing_active then
             last_file_buf = fallback
         end
+    end
+
+    -- If the tree is the only remaining window, close the last editor window
+    -- instead of replacing it with an unnamed buffer.
+    if not fallback and has_tree_window then
+        for _, win in ipairs(target_windows) do
+            if vim.api.nvim_win_is_valid(win) then
+                vim.api.nvim_win_close(win, true)
+            end
+        end
+        if vim.api.nvim_buf_is_valid(target) and vim.bo[target].buflisted then
+            vim.cmd("bdelete! " .. target)
+        end
+        vim.cmd("redrawtabline")
+        return
     end
 
     vim.cmd("bdelete! " .. target)
@@ -144,7 +171,7 @@ function M.close_all_tabs()
         end
     end
 
-    if not editor_window() then
+    if not editor_window() and not tree_window() then
         vim.cmd("rightbelow vsplit")
         vim.cmd("enew")
     end
