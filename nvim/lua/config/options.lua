@@ -4,6 +4,16 @@ vim.opt.updatetime = 250
 vim.opt.showtabline = 2
 -- Use the system clipboard for yank/paste (requires wl-clipboard on Wayland)
 vim.opt.clipboard = "unnamedplus"
+-- vim.opt.relativenumber = true
+vim.opt.cursorline = true
+vim.opt.scrolloff = 8
+vim.opt.sidescrolloff = 8
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+vim.opt.undofile = true
+vim.opt.splitright = true
+vim.opt.splitbelow = true
+vim.opt.inccommand = "split"
 
 -- Show whitespace characters only while in visual/select mode (Zed-like)
 vim.opt.listchars = {
