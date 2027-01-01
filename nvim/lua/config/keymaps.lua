@@ -8,6 +8,18 @@ vim.keymap.set('n', '<leader>f', ':Buffers<CR>', { silent = true })
 
 -- Search project with ripgrep; press Enter to run the search
 vim.keymap.set('n', '<leader>/', ':Rg<Space>', { silent = true, desc = 'Search project' })
+vim.keymap.set('n', '<leader>sg', ':Rg<Space>', { silent = true, desc = 'Search project' })
+vim.keymap.set('n', '<leader>gf', ':GitFiles<CR>', { silent = true, desc = 'Search tracked files' })
+vim.keymap.set('n', '<leader>sb', ':BLines<CR>', { silent = true, desc = 'Search current buffer' })
+vim.keymap.set('n', '<leader>sl', ':Lines<CR>', { silent = true, desc = 'Search open lines' })
+
+-- Format the current buffer and organize imports when supported
+vim.keymap.set('n', '<leader>lf', function()
+    require('conform').format({
+        async = true,
+        lsp_format = 'fallback',
+    })
+end, { silent = true, desc = 'Format buffer' })
 
 -- Editor-style buffer tabs (bufferline)
 vim.keymap.set('n', '<Tab>', '<cmd>BufferLineCycleNext<cr>', { silent = true, desc = 'Next buffer tab' })
